@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>考研倒计时 · 2026 | 上岸之路</title>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+           原有样式完整保留，仅在下文增加“番茄钟”新模块的样式
+        ═══════════════════════════════════════════════════════════ */
+        :root {
+            --apple-black: #1D1D1F;
+            --apple-white: #F5F5F7;
+            --apple-gray-1: #86868B;
+            --apple-gray-2: #6E6E73;
+            --apple-gray-3: #424245;
+            --apple-gray-4: #333336;
+            --apple-gray-5: #2D2D2F;
+            --apple-gray-6: #1D1D1F;
+            --apple-blue: #0071E3;
+            --apple-blue-hover: #0077ED;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --glass-blur: 20px;
+            --bg-primary: #000000;
+            --bg-secondary: #0A0A0A;
+            --text-primary: #F5F5F7;
+            --text-secondary: #A1A1A6;
+            --text-tertiary: #6E6E73;
+            --accent-primary: #2997FF;
+            --accent-warm: #FF6B35;
+            --accent-gradient: linear-gradient(135deg, #2997FF 0%, #5AC8FA 50%, #34C759 100%);
+            --accent-gradient-warm: linear-gradient(135deg, #FF6B35 0%, #FF9500 50%, #FFCC02 100%);
+            --font-display: 80px;
+            --font-hero: 56px;
+            --font-title: 40px;
+            --font-heading: 28px;
+            --font-subheading: 21px;
+            --font-body: 17px;
+            --font-caption: 14px;
+            --font-micro: 12px;
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --space-3xl: 64px;
+            --space-4xl: 96px;
+            --space-5xl: 128px;
+            --ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+            --duration-fast: 200ms;
+            --duration-normal: 350ms;
+            --duration-slow: 600ms;
+            --max-width: 1200px;
+            --border-radius: 20px;
+            --border-radius-sm: 12px;
+            --border-radius-xs: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 背景场景 Ken Burns */
+        .bg-scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; overflow: hidden; }
+        .bg-slide { position: absolute; top: -5%; left: -5%; width: 110%; height: 110%; background-size: cover; background-position: center; opacity: 0; transition: opacity 2s ease-in-out; will-change: opacity, transform; }
+        .bg-slide.active { opacity: 1; animation: ken-burns 20s ease-in-out infinite alternate; }
+        .bg-slide:nth-child(2).active { animation: ken-burns-2 22s ease-in-out infinite alternate; }
+        .bg-slide:nth-child(3).active { animation: ken-burns-3 18s ease-in-out infinite alternate; }
+        @keyframes ken-burns { 0% { transform: scale(1) translate(0,0); } 100% { transform: scale(1.08) translate(-2%,-1%); } }
+        @keyframes ken-burns-2 { 0% { transform: scale(1.05) translate(-1%,-1%); } 100% { transform: scale(1) translate(1%,1%); } }
+        @keyframes ken-burns-3 { 0% { transform: scale(1) translate(1%,0); } 100% { transform: scale(1.06) translate(-1%,-2%); } }
+        .bg-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.45) 30%, rgba(0,0,0,0.50) 70%, rgba(0,0,0,0.65) 100%); pointer-events: none; }
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .bg-glow::before { content: ''; position: absolute; top: -10%; left: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(41,151,255,0.06) 0%, transparent 70%); animation: glow-float 25s ease-in-out infinite; }
+        .bg-glow::after { content: ''; position: absolute; bottom: -10%; right: -10%; width: 45%; height: 45%; background: radial-gradient(ellipse, rgba(255,150,50,0.05) 0%, transparent 70%); animation: glow-float 30s ease-in-out infinite reverse; }
+        @keyframes glow-float { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,-20px); } }
+        .bg-indicators { position: fixed; bottom: 80px; right: 24px; z-index: 998; display: flex; flex-direction: column; gap: 8px; }
+        .bg-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); border: none; cursor: pointer; transition: all 0.3s ease; }
+        .bg-dot.active { background: rgba(255,255,255,0.9); transform: scale(1.3); }
+        .bg-dot:hover { background: rgba(255,255,255,0.7); }
+        .bg-caption { position: fixed; bottom: 24px; left: 24px; z-index: 998; font-size: 12px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; transition: opacity 0.5s ease; }
+
+        /* 导航栏 */
+        .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 0 var(--space-xl); height: 52px; display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.72); backdrop-filter: saturate(180%) blur(20px); border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+        .nav-brand { font-size: var(--font-body); font-weight: 600; color: var(--text-primary); }
+        .nav-links { display: flex; gap: var(--space-xl); list-style: none; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: var(--font-caption); transition: color var(--duration-fast) var(--ease-apple); }
+        .nav-links a:hover { color: var(--text-primary); }
+
+        /* Hero */
+        .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--space-5xl) var(--space-xl); }
+        .hero-eyebrow { font-size: var(--font-caption); font-weight: 500; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: var(--space-lg); opacity: 0; animation: fade-in-up 0.8s var(--ease-apple) 0.2s forwards; }
+        .hero-title { font-size: clamp(48px, 8vw, 96px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: var(--space-lg); background: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.7) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; opacity: 0; animation: fade-in-up 0.8s var(--ease-apple) 0.4s forwards; }
+        .hero-subtitle { font-size: clamp(17px, 2.5vw, 24px); font-weight: 400; color: var(--text-secondary); max-width: 600px; margin-bottom: var(--space-3xl); opacity: 0; animation: fade-in-up 0.8s var(--ease-apple) 0.6s forwards; }
+
+        /* 倒计时 */
+        .countdown-container { display: flex; gap: clamp(16px, 3vw, 40px); align-items: flex-start; justify-content: center; margin-bottom: var(--space-2xl); opacity: 0; animation: fade-in-up 0.8s var(--ease-apple) 0.8s forwards; flex-wrap: wrap; }
+        .countdown-unit { display: flex; flex-direction: column; align-items: center; }
+        .countdown-number { font-size: clamp(64px, 12vw, 140px); font-weight: 700; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #FFFFFF 20%, rgba(255,255,255,0.65) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; transition: transform var(--duration-normal) var(--ease-spring); }
+        .countdown-number.tick { animation: tick 0.6s var(--ease-spring); }
+        @keyframes tick { 0% { transform: scale(1); } 15% { transform: scale(1.08) translateY(-4px); } 40% { transform: scale(0.97) translateY(2px); } 100% { transform: scale(1) translateY(0); } }
+        .countdown-label { font-size: var(--font-caption); font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.12em; margin-top: var(--space-sm); }
+        .countdown-separator { font-size: clamp(48px, 10vw, 100px); font-weight: 300; color: var(--text-tertiary); line-height: 1; padding-top: clamp(8px,1.5vw,16px); animation: pulse-separator 2s ease-in-out infinite; }
+        @keyframes pulse-separator { 0%,100%{ opacity: 1; } 50%{ opacity: 0.3; } }
+
+        .date-info { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 100px; backdrop-filter: blur(var(--glass-blur)); margin-bottom: var(--space-2xl); cursor: pointer; transition: all 0.2s ease; }
+        .date-info:hover { background: rgba(255,255,255,0.12); }
+        .progress-section { width: 100%; max-width: 500px; margin-bottom: var(--space-3xl); opacity: 0; animation: fade-in-up 0.8s var(--ease-apple) 1.1s forwards; }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: var(--space-sm); }
+        .progress-label { font-size: var(--font-micro); color: var(--text-tertiary); text-transform: uppercase; }
+        .progress-value { font-size: var(--font-micro); color: var(--text-secondary); }
+        .progress-track { width: 100%; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent-gradient); transition: width 1.5s var(--ease-smooth); }
+
+        /* 统计卡片 */
+        .stats-section, .timeline-section, .goals-section, .distribution-section, .pomodoro-section, .resources-section { padding: var(--space-4xl) var(--space-xl); max-width: var(--max-width); margin: 0 auto; }
+        .section-label { font-size: var(--font-micro); font-weight: 600; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.15em; text-align: center; margin-bottom: var(--space-sm); }
+        .section-title { font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.03em; text-align: center; margin-bottom: var(--space-3xl); color: var(--text-primary); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
+        .stat-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius); backdrop-filter: blur(var(--glass-blur)); padding: var(--space-xl) var(--space-lg); transition: all var(--duration-normal) var(--ease-apple); }
+        .stat-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-4px); }
+        .stat-value { font-size: var(--font-title); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+        /* 时间线 */
+        .timeline { display: flex; justify-content: space-between; align-items: flex-start; position: relative; padding-top: var(--space-xl); }
+        .timeline::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.06); }
+        .timeline-progress { position: absolute; top: 0; left: 0; height: 2px; background: var(--accent-gradient); transition: width 2s var(--ease-smooth); }
+        .timeline-item { display: flex; flex-direction: column; align-items: center; position: relative; flex: 1; }
+        .timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--apple-gray-3); border: 2px solid var(--bg-primary); margin-bottom: var(--space-md); transition: all var(--duration-normal) var(--ease-apple); }
+        .timeline-item.active .timeline-dot { background: var(--accent-primary); box-shadow: 0 0 12px rgba(41,151,255,0.4); }
+        .timeline-item.completed .timeline-dot { background: #34C759; }
+        .timeline-date { font-size: var(--font-micro); color: var(--text-tertiary); margin-bottom: var(--space-xs); }
+        .timeline-event { font-size: var(--font-caption); color: var(--text-secondary); text-align: center; font-weight: 500; }
+
+        /* 每日目标 */
+        .goal-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius-sm); margin-bottom: var(--space-sm); cursor: pointer; backdrop-filter: blur(10px); position: relative; }
+        .goal-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--apple-gray-3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .goal-item.completed .goal-check { background: var(--accent-primary); border-color: var(--accent-primary); }
+        .goal-item.completed .goal-check::after { content: '✓'; color: white; font-size: 14px; font-weight: 700; }
+        .goal-text { flex: 1; font-size: var(--font-body); }
+        .goal-item.completed .goal-text { color: var(--text-tertiary); text-decoration: line-through; }
+        .goal-delete { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-tertiary); font-size: 20px; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
+        .goal-item:hover .goal-delete { opacity: 1; }
+        .add-item-row { display: flex; gap: var(--space-sm); margin-top: var(--space-md); }
+        .add-item-input { flex: 1; padding: 10px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--border-radius-xs); color: var(--text-primary); outline: none; }
+        .add-item-input:focus { border-color: var(--accent-primary); }
+        .add-item-btn { padding: 10px 20px; background: var(--accent-primary); border: none; border-radius: var(--border-radius-xs); color: white; font-weight: 600; cursor: pointer; }
+
+        /* 学习分配 */
+        .distribution-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-lg); }
+        .distribution-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--border-radius); backdrop-filter: blur(var(--glass-blur)); padding: var(--space-xl); position: relative; }
+        .distribution-hours-input { background: transparent; border: none; color: var(--text-primary); font-size: clamp(36px,5vw,48px); font-weight: 700; width: 100px; outline: none; border-bottom: 2px solid transparent; }
+        .distribution-hours-input:focus { border-bottom-color: var(--accent-primary); }
+        .distribution-subject-input { background: transparent; border: none; font-size: var(--font-subheading); font-weight: 600; color: var(--text-primary); width: 100%; outline: none; border-bottom: 1px solid transparent; margin-bottom: 8px; }
+        .distribution-subject-input:focus { border-bottom-color: var(--accent-primary); }
+        .distribution-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: var(--space-md); overflow: hidden; }
+        .distribution-bar-fill { height: 100%; transition: width 1.2s var(--ease-smooth); }
+        .add-subject-card { display: flex; align-items: center; justify-content: center; min-height: 160px; background: rgba(255,255,255,0.02); border: 2px dashed rgba(255,255,255,0.08); border-radius: var(--border-radius); cursor: pointer; gap: var(--space-sm); color: var(--text-tertiary); }
+        .add-subject-card:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.2); }
+
+        /* 新增：番茄钟模块样式（完全遵循现有设计系统） */
+        .pomodoro-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(var(--glass-blur));
+            padding: var(--space-2xl) var(--space-xl);
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+            transition: all var(--duration-normal) var(--ease-apple);
+        }
+        .pomodoro-card:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .pomodoro-timer {
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(180deg, #FFFFFF 20%, rgba(255,255,255,0.65) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: var(--space-lg) 0;
+        }
+        .pomodoro-controls {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: var(--space-lg);
+        }
+        .pomodoro-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 8px 24px;
+            font-size: var(--font-caption);
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-apple);
+            font-family: inherit;
+        }
+        .pomodoro-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+        .pomodoro-btn.primary {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+        .pomodoro-btn.primary:hover {
+            background: var(--apple-blue-hover);
+        }
+        .pomodoro-preset {
+            display: flex;
+            gap: var(--space-sm);
+            justify-content: center;
+            margin-top: var(--space-md);
+        }
+        .preset-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 4px 16px;
+            font-size: var(--font-micro);
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-apple);
+        }
+        .preset-btn.active {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+        .preset-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        /* 资源导航 — 严格恢复标题字体 */
+        .resource-category { margin-bottom: var(--space-3xl); }
+        .resource-category-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+        }
+        .resource-category-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .resource-category-icon.official { background: rgba(41, 151, 255, 0.15); }
+        .resource-category-icon.papers { background: rgba(255, 107, 53, 0.15); }
+        .resource-category-icon.platform { background: rgba(52, 199, 89, 0.15); }
+        .resource-category-icon.api { background: rgba(191, 90, 242, 0.15); }
+        .resource-category-title {
+            font-size: var(--font-subheading);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .resource-category-desc {
+            font-size: var(--font-caption);
+            color: var(--text-tertiary);
+            margin-left: auto;
+        }
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-md);
+        }
+        .resource-card {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md) var(--space-lg);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            backdrop-filter: blur(var(--glass-blur));
+            text-decoration: none;
+            color: inherit;
+            transition: all var(--duration-normal) var(--ease-apple);
+            position: relative;
+        }
+        .resource-card:hover {
+            background: rgba(255,255,255,0.12);
+            transform: translateY(-2px);
+        }
+        .resource-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(255,255,255,0.06);
+        }
+        .resource-card-info { flex: 1; }
+        .resource-card-name { font-weight: 600; }
+        .resource-card-desc { font-size: var(--font-micro); color: var(--text-tertiary); }
+        .resource-card-tag {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 100px;
+            background: rgba(0,0,0,0.4);
+        }
+        .tag-official { background: rgba(41,151,255,0.2); color: #5AC8FA; }
+        .tag-hot { background: rgba(255,107,53,0.2); color: #FF6B35; }
+        .tag-free { background: rgba(52,199,89,0.2); color: #34C759; }
+        .tag-api { background: rgba(191,90,242,0.2); color: #BF5AF2; }
+
+        /* 快捷栏 */
+        .quick-access {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: rgba(20,20,20,0.85); border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; backdrop-filter: blur(20px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); opacity: 0; animation: fade-in-up 0.6s var(--ease-apple) 1.5s forwards; }
+        .quick-access-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 100px; background: transparent; color: var(--text-secondary); font-size: var(--font-caption); font-weight: 500; text-decoration: none; transition: all 0.2s; white-space: nowrap; }
+        .quick-access-btn:hover { background: rgba(255,255,255,0.12); color: var(--text-primary); }
+        .quick-access-divider { width: 1px; background: rgba(255,255,255,0.1); margin: 4px 0; }
+
+        /* 名言与底部 */
+        .quote-section { padding: var(--space-5xl) var(--space-xl); text-align: center; max-width: 800px; margin: 0 auto; }
+        .quote-mark { font-size: 72px; color: var(--accent-primary); opacity: 0.3; font-family: Georgia, serif; }
+        .quote-text { font-size: clamp(24px,4vw,36px); font-weight: 600; margin: var(--space-lg) 0; transition: opacity 0.5s ease; }
+        .quote-author { font-size: var(--font-body); color: var(--text-tertiary); }
+        .footer { padding: var(--space-3xl) var(--space-xl); text-align: center; border-top: 0.5px solid rgba(255,255,255,0.06); color: var(--text-tertiary); font-size: var(--font-micro); }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        @keyframes fade-in-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .countdown-separator { display: none; }
+            .timeline { flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
+            .timeline::before { top: 0; bottom: 0; left: 6px; width: 2px; height: auto; right: auto; }
+            .timeline-progress { top: 0; left: 6px; width: 2px !important; height: var(--timeline-progress-h, 0%) !important; }
+            .timeline-item { flex-direction: row; align-items: center; gap: var(--space-md); }
+            .timeline-dot { margin-bottom: 0; flex-shrink: 0; }
+            .quick-access { left: 16px; right: 16px; transform: none; border-radius: 20px; overflow-x: auto; justify-content: center; }
+            .bg-indicators { bottom: 70px; right: 16px; }
+            .resource-category-desc { display: none; }
+            .pomodoro-timer { font-size: 56px; }
+        }
+
+        /* 专注检测全屏界面 */
+        .focus-detection-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .focus-detection-overlay.active {
+            display: flex;
+        }
+
+        .focus-detection-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            gap: 0;
+            max-width: none;
+            position: relative;
+        }
+
+        .focus-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.8) 0%, transparent 100%);
+            z-index: 10;
+            margin-bottom: 0;
+        }
+
+        .focus-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #F5F5F7;
+            margin-bottom: 8px;
+            letter-spacing: 0.02em;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .focus-timer {
+            font-size: 64px;
+            font-weight: 700;
+            color: #2997FF;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.02em;
+            text-shadow: 0 0 20px rgba(41, 151, 255, 0.5);
+        }
+
+        .focus-video-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 0;
+            overflow: hidden;
+            border: none;
+            box-shadow: none;
+            z-index: 1;
+        }
+
+        .focus-video-section video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+            position: relative;
+            z-index: 1;
+            display: block;
+        }
+
+        .focus-video-section canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .focus-video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            color: #F5F5F7;
+            font-size: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1;
+        }
+
+        /* 实时状态显示 */
+        .focus-status-overlay {
+            position: absolute;
+            top: 100px;
+            left: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .focus-status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .focus-status-item.good {
+            background: rgba(52, 199, 89, 0.25);
+            border: 1px solid rgba(52, 199, 89, 0.5);
+            color: #34C759;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .focus-status-item.warning {
+            background: rgba(255, 59, 95, 0.3);
+            border: 1px solid rgba(255, 59, 95, 0.6);
+            color: #FF375F;
+            animation: status-pulse 1s infinite;
+            box-shadow: 0 2px 15px rgba(255, 59, 95, 0.4);
+        }
+
+        @keyframes status-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .focus-stats-panel {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 30px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 20px 40px;
+            backdrop-filter: blur(20px);
+            z-index: 10;
+        }
+
+        .focus-chart-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 800px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px;
+            z-index: 10;
+        }
+
+        .focus-chart-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .focus-stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            min-width: 100px;
+        }
+
+        .focus-stat-label {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .focus-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .focus-alert-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 40px;
+            background: rgba(255, 59, 95, 0.25);
+            border: 2px solid #FF375F;
+            border-radius: 16px;
+            animation: alert-pulse 1s infinite;
+            z-index: 20;
+        }
+
+        .focus-alert-area.show {
+            display: flex;
+        }
+
+        @keyframes alert-pulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 59, 95, 0.4);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 59, 95, 0.6);
+                transform: scale(1.02);
+            }
+        }
+
+        .alert-icon {
+            font-size: 32px;
+        }
+
+        .alert-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #FF375F;
+        }
+
+        .focus-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 20px;
+            z-index: 15;
+        }
+
+        .focus-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-apple);
+            font-family: inherit;
+        }
+
+        .exit-btn {
+            background: rgba(0, 0, 0, 0.6);
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .exit-btn:hover {
+            background: rgba(255, 59, 95, 0.3);
+            border-color: #FF375F;
+            color: #FF375F;
+        }
+
+        .focus-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .focus-modal.show {
+            display: flex;
+        }
+
+        .focus-modal-content {
+            background: rgba(20, 20, 20, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 48px;
+            text-align: center;
+            max-width: 480px;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-icon {
+            font-size: 64px;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .modal-text {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--ease-apple);
+            font-family: inherit;
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .cancel-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .confirm-btn {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            background: var(--apple-blue-hover);
+        }
+
+        @media (max-width: 768px) {
+            .focus-detection-container {
+                padding: 20px;
+                gap: 20px;
+            }
+            .focus-title {
+                font-size: 32px;
+            }
+            .focus-timer {
+                font-size: 72px;
+            }
+            .focus-stats-panel {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+            .focus-stat-item {
+                min-width: auto;
+            }
+            .focus-stat-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-scene" id="bgScene">
+        <div class="bg-slide active" style="background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&q=80')"></div>
+        <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80')"></div>
+    </div>
+    <div class="bg-overlay"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-indicators" id="bgIndicators"></div>
+    <div class="bg-caption" id="bgCaption"></div>
+
+    <nav class="nav"><div class="nav-brand">📖 考研倒计时 · 2026</div><ul class="nav-links"><li><a href="#countdown">倒计时</a></li><li><a href="#stats">数据</a></li><li><a href="#timeline">时间线</a></li><li><a href="#goals">每日目标</a></li><li><a href="#pomodoro">专注计时</a></li><li><a href="#resources">资源导航</a></li></ul></nav>
+
+    <section class="hero" id="countdown">
+        <div class="hero-eyebrow">2026年全国硕士研究生招生考试</div>
+        <h1 class="hero-title">距离考研</h1>
+        <div class="countdown-container">
+            <div class="countdown-unit"><div class="countdown-number" id="days">--</div><div class="countdown-label">天</div></div>
+            <div class="countdown-separator">:</div>
+            <div class="countdown-unit"><div class="countdown-number" id="hours">--</div><div class="countdown-label">时</div></div>
+            <div class="countdown-separator">:</div>
+            <div class="countdown-unit"><div class="countdown-number" id="minutes">--</div><div class="countdown-label">分</div></div>
+            <div class="countdown-separator">:</div>
+            <div class="countdown-unit"><div class="countdown-number" id="seconds">--</div><div class="countdown-label">秒</div></div>
+        </div>
+        <div class="date-info"><div class="date-info-dot" style="width:6px;height:6px;border-radius:50%;background:#2997FF;"></div><span class="date-info-text">考试日期：2026年12月19日</span></div>
+        <div class="progress-section"><div class="progress-header"><span class="progress-label">备考进度</span><span class="progress-value" id="progressPercent">0%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div>
+        <p class="hero-subtitle">每一天的努力，都在为未来铺路。坚持到底，你终将上岸。</p>
+    </section>
+
+    <section class="stats-section reveal" id="stats"><div class="section-label">备考数据</div><h2 class="section-title">一目了然</h2><div class="stats-grid"><div class="stat-card"><div class="stat-icon">📚</div><div class="stat-value" id="totalDays">--</div><div class="stat-label">总备考天数</div></div><div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-value" id="elapsedDays">--</div><div class="stat-label">已过去天数</div></div><div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value" id="remainingDays">--</div><div class="stat-label">剩余天数</div></div><div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value" id="progressStat">--%</div><div class="stat-label">时间进度</div></div></div></section>
+
+    <section class="timeline-section reveal" id="timeline">
+        <div class="section-label">考研时间线</div><h2 class="section-title">关键节点</h2>
+        <div class="timeline">
+            <div class="timeline-progress" id="timelineProgress"></div>
+            <div class="timeline-item completed"><div class="timeline-dot"></div><div><div class="timeline-date">2026.06</div><div class="timeline-event">开始备考</div></div></div>
+            <div class="timeline-item completed"><div class="timeline-dot"></div><div><div class="timeline-date">2026.09</div><div class="timeline-event">预报名</div></div></div>
+            <div class="timeline-item active"><div class="timeline-dot"></div><div><div class="timeline-date">2026.10</div><div class="timeline-event">正式报名</div></div></div>
+            <div class="timeline-item"><div class="timeline-dot"></div><div><div class="timeline-date">2026.12</div><div class="timeline-event">打印准考证</div></div></div>
+            <div class="timeline-item"><div class="timeline-dot"></div><div><div class="timeline-date">2026.12.19</div><div class="timeline-event">初试</div></div></div>
+        </div>
+    </section>
+
+    <section class="goals-section reveal" id="goals"><div class="section-label">每日打卡</div><h2 class="section-title">今日目标</h2><div id="goalsList"></div><div class="add-item-row"><input type="text" class="add-item-input" id="goalInput" placeholder="添加新目标..."><button class="add-item-btn" id="addGoalBtn">+ 添加</button></div></section>
+
+    <section class="distribution-section reveal"><div class="section-label">学习分配</div><h2 class="section-title">今日时间规划</h2><div class="distribution-grid" id="distributionGrid"></div></section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         新增：番茄钟专注计时器 (不修改任何原有元素)
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="pomodoro-section reveal" id="pomodoro">
+        <div class="section-label">专注时光</div>
+        <h2 class="section-title">番茄钟 · 沉浸学习</h2>
+        <div class="pomodoro-card">
+            <div class="pomodoro-timer" id="pomodoroTimer">25:00</div>
+            <div class="pomodoro-controls">
+                <button class="pomodoro-btn primary" id="pomodoroStartBtn">▶ 开始</button>
+                <button class="pomodoro-btn" id="pomodoroPauseBtn">⏸ 暂停</button>
+                <button class="pomodoro-btn" id="pomodoroResetBtn">🔄 重置</button>
+            </div>
+            <div class="pomodoro-preset">
+                <button class="preset-btn" data-minutes="25">🍅 25分</button>
+                <button class="preset-btn" data-minutes="45">📘 45分</button>
+                <button class="preset-btn" data-minutes="60">🎯 60分</button>
+            </div>
+            <div style="margin-top: var(--space-md); font-size: var(--font-micro); color: var(--text-tertiary);">
+                点击开始将自动开启专注检测模式
+            </div>
+        </div>
+    </section>
+
+    <!-- 专注检测全屏界面 -->
+    <div class="focus-detection-overlay" id="focusDetectionOverlay">
+        <div class="focus-detection-container">
+            <div class="focus-header">
+                <div class="focus-title">专注检测模式</div>
+                <div class="focus-timer" id="focusTimer">25:00</div>
+            </div>
+
+            <div class="focus-video-section">
+                <video id="focusCameraVideo" autoplay muted playsinline></video>
+                <canvas id="focusDetectionCanvas"></canvas>
+                <div class="focus-video-placeholder">
+                    <span>📷</span>
+                    <span>正在初始化摄像头...</span>
+                </div>
+                <div class="focus-status-overlay" id="focusStatusOverlay" style="display: none;">
+                    <div class="focus-status-item" id="eyeStatus">
+                        <span>👁️</span>
+                        <span>眼睛状态：正常</span>
+                    </div>
+                    <div class="focus-status-item" id="headStatus">
+                        <span>👤</span>
+                        <span>头部姿态：正常</span>
+                    </div>
+                    <div class="focus-status-item" id="faceStatus">
+                        <span>👀</span>
+                        <span>人脸检测：正常</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="focus-stats-panel">
+                <div class="focus-stat-item">
+                    <span class="focus-stat-label">当前专注度</span>
+                    <span class="focus-stat-value" id="overlayFocusScore">--%</span>
+                </div>
+                <div class="focus-stat-item">
+                    <span class="focus-stat-label">专注时长</span>
+                    <span class="focus-stat-value" id="overlayFocusDuration">00:00</span>
+                </div>
+                <div class="focus-stat-item">
+                    <span class="focus-stat-label">分心时长</span>
+                    <span class="focus-stat-value" id="overlayDistractedDuration">00:00</span>
+                </div>
+                <div class="focus-stat-item">
+                    <span class="focus-stat-label">剩余时间</span>
+                    <span class="focus-stat-value" id="overlayRemainingTime">00:00</span>
+                </div>
+                <div class="focus-stat-item">
+                    <span class="focus-stat-label">分心次数</span>
+                    <span class="focus-stat-value" id="overlayDistractCount">0</span>
+                </div>
+            </div>
+
+            <div class="focus-chart-container">
+                <canvas id="focusChart"></canvas>
+            </div>
+
+            <div class="focus-alert-area" id="focusAlertArea">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-text" id="alertText">保持专注！</div>
+            </div>
+
+            <div class="focus-controls">
+                <button class="focus-btn" id="focusPauseResumeBtn">⏸ 暂停</button>
+                <button class="focus-btn exit-btn" id="exitFocusBtn">退出专注模式</button>
+            </div>
+        </div>
+
+        <div class="focus-modal" id="exitModal">
+            <div class="focus-modal-content">
+                <div class="modal-icon">⚠️</div>
+                <div class="modal-title">确认退出？</div>
+                <div class="modal-text">退出后将清零当前专注时长</div>
+                <div class="modal-actions">
+                    <button class="modal-btn cancel-btn" id="cancelExitBtn">继续专注</button>
+                    <button class="modal-btn confirm-btn" id="confirmExitBtn">确认退出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 资源导航：分数线链接已彻底修复为研招网官方页面 -->
+    <section class="resources-section reveal" id="resources">
+        <div class="section-label">考研资源</div><h2 class="section-title">备考导航</h2>
+        
+        <div class="resource-category">
+            <div class="resource-category-header">
+                <div class="resource-category-icon official">🏛️</div>
+                <div class="resource-category-title">官方权威入口</div>
+                <div class="resource-category-desc">教育部指定平台</div>
+            </div>
+            <div class="resource-grid">
+                <a href="https://yz.chsi.com.cn" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-official">官方</span><div class="resource-card-icon">🎓</div><div class="resource-card-info"><div class="resource-card-name">研招网</div><div class="resource-card-desc">中国研究生招生信息网 · 报名查分调剂</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://yz.chsi.com.cn/zsml/" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-official">官方</span><div class="resource-card-icon">📋</div><div class="resource-card-info"><div class="resource-card-name">专业目录查询</div><div class="resource-card-desc">按学校专业查考试科目 · 招生人数</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://yz.chsi.com.cn/kyzx/zt/lnfsx2026.shtml" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-official">官方</span><div class="resource-card-icon">📊</div><div class="resource-card-info"><div class="resource-card-name">分数线查询</div><div class="resource-card-desc">国家线 · 34所自划线 · 院校线</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://yz.chsi.com.cn/yztj/" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-official">官方</span><div class="resource-card-icon">🔄</div><div class="resource-card-info"><div class="resource-card-name">调剂系统</div><div class="resource-card-desc">调剂信息 · 在线填报 · 录取查询</div></div><span class="resource-card-arrow">→</span></a>
+            </div>
+        </div>
+
+        <div class="resource-category">
+            <div class="resource-category-header">
+                <div class="resource-category-icon papers">📝</div>
+                <div class="resource-category-title">真题资源</div>
+                <div class="resource-category-desc">稳定下载 · 免费真题</div>
+            </div>
+            <div class="resource-grid">
+                <a href="https://download.kaoyan.com/" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-hot">海量真题</span><div class="resource-card-icon">📥</div><div class="resource-card-info"><div class="resource-card-name">考研帮真题库</div><div class="resource-card-desc">历年公共课+专业课真题下载</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.kaoyan.com/kaoyan/408/" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-hot">408专题</span><div class="resource-card-icon">🐼</div><div class="resource-card-info"><div class="resource-card-name">408真题+笔记</div><div class="resource-card-desc">计算机统考408 · 真题与复习资料</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.kaoyan.com/kaoyan/english/" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-free">免费PDF</span><div class="resource-card-icon">📗</div><div class="resource-card-info"><div class="resource-card-name">英语真题</div><div class="resource-card-desc">英语一/二历年真题 · 含解析</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.kaoyan.com/kaoyan/math/" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-free">免费</span><div class="resource-card-icon">📘</div><div class="resource-card-info"><div class="resource-card-name">数学真题</div><div class="resource-card-desc">数一/二/三历年真题 · 逐题详解</div></div><span class="resource-card-arrow">→</span></a>
+            </div>
+        </div>
+
+        <div class="resource-category">
+            <div class="resource-category-header">
+                <div class="resource-category-icon platform">📚</div>
+                <div class="resource-category-title">学习平台</div>
+                <div class="resource-category-desc">课程 · 刷题 · 经验</div>
+            </div>
+            <div class="resource-grid">
+                <a href="https://www.kaoyan.com" target="_blank" rel="noopener" class="resource-card"><div class="resource-card-icon">📖</div><div class="resource-card-info"><div class="resource-card-name">考研帮</div><div class="resource-card-desc">论坛 · 真题下载 · 分数线 · 院校信息</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.bilibili.com" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-free">免费</span><div class="resource-card-icon">🎬</div><div class="resource-card-info"><div class="resource-card-name">Bilibili</div><div class="resource-card-desc">免费视频课程 · 真题讲解 · 经验分享</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.fenbi.com" target="_blank" rel="noopener" class="resource-card"><div class="resource-card-icon">✏️</div><div class="resource-card-info"><div class="resource-card-name">粉笔考研</div><div class="resource-card-desc">在线刷题 · 模考 · 智能练习</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.zhihu.com" target="_blank" rel="noopener" class="resource-card"><div class="resource-card-icon">💡</div><div class="resource-card-info"><div class="resource-card-name">知乎</div><div class="resource-card-desc">经验贴 · 分数线汇总 · 备考攻略</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://kaoyan.wendu.com" target="_blank" rel="noopener" class="resource-card"><div class="resource-card-icon">📝</div><div class="resource-card-info"><div class="resource-card-name">文都考研</div><div class="resource-card-desc">真题下载 · 学习资料 · 网课</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://kaoyan.xdf.cn" target="_blank" rel="noopener" class="resource-card"><div class="resource-card-icon">🎯</div><div class="resource-card-info"><div class="resource-card-name">新东方考研</div><div class="resource-card-desc">真题解析 · 课程 · 备考指导</div></div><span class="resource-card-arrow">→</span></a>
+            </div>
+        </div>
+
+        <div class="resource-category">
+            <div class="resource-category-header">
+                <div class="resource-category-icon api">🔌</div>
+                <div class="resource-category-title">数据接口</div>
+                <div class="resource-category-desc">开发者 · 数据查询</div>
+            </div>
+            <div class="resource-grid">
+                <a href="https://www.juhe.cn" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-api">API</span><div class="resource-card-icon">🔗</div><div class="resource-card-info"><div class="resource-card-name">聚合数据</div><div class="resource-card-desc">考研分数线查询 API · RESTful</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.tianapi.com" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-api">API</span><div class="resource-card-icon">🌐</div><div class="resource-card-info"><div class="resource-card-name">天行数据</div><div class="resource-card-desc">教育类 API · 免费额度</div></div><span class="resource-card-arrow">→</span></a>
+                <a href="https://www.jisuapi.com" target="_blank" rel="noopener" class="resource-card"><span class="resource-card-tag tag-api">API</span><div class="resource-card-icon">⚡</div><div class="resource-card-info"><div class="resource-card-name">极速数据</div><div class="resource-card-desc">国家线 · 院校线查询接口</div></div><span class="resource-card-arrow">→</span></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 快捷访问栏 (所有链接已修复) -->
+    <div class="quick-access">
+        <a href="https://yz.chsi.com.cn" target="_blank" rel="noopener" class="quick-access-btn"><span class="qa-icon">🏛️</span> 研招网</a><div class="quick-access-divider"></div>
+        <a href="https://yz.chsi.com.cn/zsml/" target="_blank" rel="noopener" class="quick-access-btn"><span class="qa-icon">📋</span> 专业目录</a><div class="quick-access-divider"></div>
+        <a href="https://yz.chsi.com.cn/kyzx/zt/lnfsx2026.shtml" target="_blank" rel="noopener" class="quick-access-btn"><span class="qa-icon">📊</span> 分数线</a><div class="quick-access-divider"></div>
+        <a href="https://download.kaoyan.com/" target="_blank" rel="noopener" class="quick-access-btn"><span class="qa-icon">📝</span> 真题</a><div class="quick-access-divider"></div>
+        <a href="https://www.bilibili.com" target="_blank" rel="noopener" class="quick-access-btn"><span class="qa-icon">🎬</span> B站课程</a>
+    </div>
+
+    <section class="quote-section reveal"><div class="quote-mark">"</div><div class="quote-text" id="quoteText">不积跬步，无以至千里；不积小流，无以成江海。</div><div class="quote-author" id="quoteAuthor">—— 荀子《劝学》</div></section>
+    <footer class="footer"><p class="footer-text">考研倒计时 · 愿你终将上岸 · 2026</p></footer>
+
+    <script>
+        // 原有数据持久化与倒计时引擎 (完全保留，未做任何删改)
+        const STORAGE_KEY = 'kaoyan_countdown_data';
+        function getDefaultData() {
+            return {
+                examDate: '2026-12-19T08:30:00+08:00',
+                startDate: '2026-06-01',
+                goals: [
+                    { id: 'g1', text: '完成数学真题一套', completed: false },
+                    { id: 'g2', text: '背诵英语单词 100 个', completed: false },
+                    { id: 'g3', text: '政治网课 2 小时', completed: false },
+                    { id: 'g4', text: '专业课笔记整理', completed: false },
+                    { id: 'g5', text: '错题回顾 30 分钟', completed: false },
+                ],
+                subjects: [
+                    { id: 's1', name: '数学', hours: 4, color: '#2997FF' },
+                    { id: 's2', name: '英语', hours: 3, color: '#FF6B35' },
+                    { id: 's3', name: '政治', hours: 2, color: '#34C759' },
+                    { id: 's4', name: '专业课', hours: 3, color: '#BF5AF2' },
+                ],
+            };
+        }
+        function loadData() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const data = JSON.parse(raw); const def = getDefaultData(); for (let k in def) if (!(k in data)) data[k] = def[k]; return data; } } catch(e) {} return getDefaultData(); }
+        function saveData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e) {} }
+        let appData = loadData();
+        let EXAM_DATE = new Date(appData.examDate);
+        let START_DATE = new Date(appData.startDate);
+
+        function updateCountdownAndTimeline() {
+            const now = new Date();
+            const diff = EXAM_DATE - now;
+            if (diff <= 0) { document.getElementById('days').textContent='00'; document.getElementById('hours').textContent='00'; document.getElementById('minutes').textContent='00'; document.getElementById('seconds').textContent='00'; return; }
+            const days = Math.floor(diff / (1000*60*60*24));
+            const hours = Math.floor((diff % 86400000) / 3600000);
+            const minutes = Math.floor((diff % 3600000) / 60000);
+            const seconds = Math.floor((diff % 60000) / 1000);
+            const daysEl = document.getElementById('days'), hoursEl = document.getElementById('hours'), minutesEl = document.getElementById('minutes'), secondsEl = document.getElementById('seconds');
+            if (daysEl.textContent != days) { daysEl.textContent = days; daysEl.classList.add('tick'); setTimeout(()=>daysEl.classList.remove('tick'),600); }
+            if (hoursEl.textContent != String(hours).padStart(2,'0')) { hoursEl.textContent = String(hours).padStart(2,'0'); hoursEl.classList.add('tick'); setTimeout(()=>hoursEl.classList.remove('tick'),600); }
+            if (minutesEl.textContent != String(minutes).padStart(2,'0')) { minutesEl.textContent = String(minutes).padStart(2,'0'); minutesEl.classList.add('tick'); setTimeout(()=>minutesEl.classList.remove('tick'),600); }
+            secondsEl.textContent = String(seconds).padStart(2,'0');
+
+            const totalDuration = EXAM_DATE - START_DATE;
+            const elapsed = now - START_DATE;
+            const progress = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+            document.getElementById('progressPercent').textContent = progress.toFixed(1)+'%';
+            document.getElementById('progressFill').style.width = progress.toFixed(1)+'%';
+            const totalDays = Math.ceil(totalDuration / 86400000);
+            const elapsedDays = Math.max(0, Math.ceil(elapsed / 86400000));
+            const remainingDays = Math.max(0, days);
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('elapsedDays').textContent = elapsedDays;
+            document.getElementById('remainingDays').textContent = remainingDays;
+            document.getElementById('progressStat').textContent = progress.toFixed(1)+'%';
+
+            const timelineEvents = [
+                { date: new Date(2026,5,1), label: '开始备考' },
+                { date: new Date(2026,8,24), label: '预报名' },
+                { date: new Date(2026,9,10), label: '正式报名' },
+                { date: new Date(2026,11,10), label: '打印准考证' },
+                { date: EXAM_DATE, label: '初试' }
+            ];
+            const timelineProgress = document.getElementById('timelineProgress');
+            if (timelineProgress) {
+                const startTimeline = timelineEvents[0].date;
+                const endTimeline = timelineEvents[timelineEvents.length-1].date;
+                if (now < startTimeline) timelineProgress.style.width = '0%';
+                else if (now >= endTimeline) timelineProgress.style.width = '100%';
+                else {
+                    const ratio = (now - startTimeline) / (endTimeline - startTimeline);
+                    timelineProgress.style.width = (ratio * 100) + '%';
+                }
+            }
+        }
+
+        function initEditableDate() {
+            const dateInfo = document.querySelector('.date-info');
+            const dateText = dateInfo.querySelector('.date-info-text');
+            dateInfo.addEventListener('click', function() {
+                const input = document.createElement('input'); input.type = 'datetime-local'; input.className = 'date-edit-input'; input.value = EXAM_DATE.toISOString().slice(0,16);
+                dateText.style.display = 'none'; dateInfo.appendChild(input); input.focus();
+                function save() { if(input.value){ appData.examDate = new Date(input.value).toISOString(); EXAM_DATE = new Date(appData.examDate); saveData(); dateText.textContent = '考试日期：'+EXAM_DATE.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'}); updateCountdownAndTimeline(); } input.remove(); dateText.style.display = ''; }
+                input.addEventListener('blur', save); input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') save(); if(e.key==='Escape'){ input.remove(); dateText.style.display=''; } });
+            });
+        }
+
+        function generateId() { return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).substr(2,5); }
+        function escapeHtml(str) { const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
+        function renderGoals() {
+            const container = document.getElementById('goalsList'); container.innerHTML = '';
+            appData.goals.forEach(goal => {
+                const div = document.createElement('div'); div.className = 'goal-item' + (goal.completed ? ' completed' : '');
+                div.innerHTML = `<div class="goal-check" data-id="${goal.id}"></div><span class="goal-text" contenteditable="true" data-id="${goal.id}">${escapeHtml(goal.text)}</span><button class="goal-delete" data-id="${goal.id}">×</button>`;
+                div.querySelector('.goal-check').addEventListener('click', () => { goal.completed = !goal.completed; saveData(); renderGoals(); });
+                const textEl = div.querySelector('.goal-text'); textEl.addEventListener('blur', () => { let newText = textEl.textContent.trim(); if(newText && newText !== goal.text){ goal.text = newText; saveData(); } else if(!newText){ textEl.textContent = goal.text; } });
+                textEl.addEventListener('keydown', (e) => { if(e.key === 'Enter') e.preventDefault(), textEl.blur(); });
+                div.querySelector('.goal-delete').addEventListener('click', () => { appData.goals = appData.goals.filter(g => g.id !== goal.id); saveData(); renderGoals(); });
+                container.appendChild(div);
+            });
+        }
+        function addGoal() { const input = document.getElementById('goalInput'); const text = input.value.trim(); if(!text) return; appData.goals.push({ id: generateId(), text: text, completed: false }); saveData(); renderGoals(); input.value = ''; input.focus(); }
+        document.getElementById('addGoalBtn').addEventListener('click', addGoal);
+        document.getElementById('goalInput').addEventListener('keydown', (e) => { if(e.key === 'Enter') addGoal(); });
+
+        const SUBJECT_COLORS = ['#2997FF','#FF6B35','#34C759','#BF5AF2','#FF375F','#5AC8FA'];
+        function renderDistribution() {
+            const grid = document.getElementById('distributionGrid'); grid.innerHTML = '';
+            const maxHours = Math.max(...appData.subjects.map(s => s.hours), 1);
+            appData.subjects.forEach(subject => {
+                const card = document.createElement('div'); card.className = 'distribution-card';
+                card.innerHTML = `<input type="text" class="distribution-subject-input" value="${escapeHtml(subject.name)}" data-id="${subject.id}"><div style="display:flex;align-items:baseline;gap:4px;"><input type="number" class="distribution-hours-input" value="${subject.hours}" step="0.5" min="0" max="24" data-id="${subject.id}"><span style="color:var(--text-tertiary);">小时</span></div><div class="distribution-bar"><div class="distribution-bar-fill" style="width: ${(subject.hours/maxHours*100).toFixed(0)}%; background: ${subject.color};"></div></div><div class="distribution-card-actions"><button class="dist-action-btn delete" data-id="${subject.id}">删除</button></div>`;
+                const nameInput = card.querySelector('.distribution-subject-input'); nameInput.addEventListener('blur', () => { let newName = nameInput.value.trim(); if(newName && newName !== subject.name){ subject.name = newName; saveData(); } else if(!newName) nameInput.value = subject.name; });
+                nameInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') nameInput.blur(); });
+                const hoursInput = card.querySelector('.distribution-hours-input'); hoursInput.addEventListener('blur', () => { let newHours = parseFloat(hoursInput.value); if(!isNaN(newHours) && newHours>=0 && newHours !== subject.hours){ subject.hours = newHours; saveData(); renderDistribution(); } else hoursInput.value = subject.hours; });
+                hoursInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') hoursInput.blur(); });
+                card.querySelector('.delete').addEventListener('click', () => { appData.subjects = appData.subjects.filter(s => s.id !== subject.id); saveData(); renderDistribution(); });
+                grid.appendChild(card);
+            });
+            const addCard = document.createElement('div'); addCard.className = 'add-subject-card'; addCard.innerHTML = '<span>+</span> 添加科目'; addCard.addEventListener('click', () => { const colorIndex = appData.subjects.length % SUBJECT_COLORS.length; appData.subjects.push({ id: generateId(), name: '新科目', hours: 2, color: SUBJECT_COLORS[colorIndex] }); saveData(); renderDistribution(); }); grid.appendChild(addCard);
+        }
+
+        const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('visible'); }); }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        const quotes = [{ text: '不积跬步，无以至千里；不积小流，无以成江海。', author: '—— 荀子《劝学》' },{ text: '宝剑锋从磨砺出，梅花香自苦寒来。', author: '—— 《警世贤文》' },{ text: '路漫漫其修远兮，吾将上下而求索。', author: '—— 屈原《离骚》' },{ text: '千磨万击还坚劲，任尔东西南北风。', author: '—— 郑燮《竹石》' },{ text: '业精于勤，荒于嬉；行成于思，毁于随。', author: '—— 韩愈《进学解》' }];
+        let currentQuote = 0;
+        function rotateQuote() { currentQuote = (currentQuote+1)%quotes.length; const qt = document.getElementById('quoteText'), qa = document.getElementById('quoteAuthor'); qt.style.opacity = 0; qa.style.opacity = 0; setTimeout(()=>{ qt.textContent = quotes[currentQuote].text; qa.textContent = quotes[currentQuote].author; qt.style.opacity = 1; qa.style.opacity = 1; },500); }
+        setInterval(rotateQuote, 8000);
+        const scenes = [ { url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80', caption: '🏔️ 云海之上，心向远方' }, { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80', caption: '🌲 晨雾森林 · 每一步都算数' }, { url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80', caption: '🌿 绿野仙踪 · 宁静中积蓄力量' }, { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80', caption: '🏖️ 碧海蓝天 · 心之所向' }, { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920&q=80', caption: '✨ 星河璀璨 · 终将闪耀' }, { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80', caption: '🌅 日出山巅 · 坚持到底' } ];
+        let currentScene = 0, sceneInterval = null;
+        function goToScene(index) { const bgSlides = document.querySelectorAll('.bg-slide'); const dots = document.querySelectorAll('.bg-dot'); const caption = document.getElementById('bgCaption'); bgSlides[currentScene].classList.remove('active'); if(dots[currentScene]) dots[currentScene].classList.remove('active'); currentScene = index; bgSlides[currentScene].classList.add('active'); if(dots[currentScene]) dots[currentScene].classList.add('active'); caption.style.opacity = 0; setTimeout(() => { caption.textContent = scenes[currentScene].caption; caption.style.opacity = 1; }, 300); if(sceneInterval) { clearInterval(sceneInterval); sceneInterval = setInterval(()=>{ const next=(currentScene+1)%scenes.length; goToScene(next); }, 12000); } }
+        function initScenicBackground() { const indicators = document.getElementById('bgIndicators'); const caption = document.getElementById('bgCaption'); scenes.forEach((_,i) => { const dot = document.createElement('button'); dot.className = 'bg-dot' + (i===0 ? ' active' : ''); dot.addEventListener('click', () => goToScene(i)); indicators.appendChild(dot); }); caption.textContent = scenes[0].caption; sceneInterval = setInterval(()=>{ const next=(currentScene+1)%scenes.length; goToScene(next); }, 12000); }
+        initScenicBackground();
+        updateCountdownAndTimeline(); setInterval(updateCountdownAndTimeline, 1000);
+        initEditableDate(); renderGoals(); renderDistribution();
+        document.querySelector('.date-info-text').textContent = '考试日期：' + EXAM_DATE.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+
+        // ═══════════════════════════════════════════════════════════
+        // 番茄钟专注计时器逻辑 (新版本 - 自动开启专注检测)
+        // ═══════════════════════════════════════════════════════════
+        let pomodoroInterval = null;
+        let isPaused = false;        // 新增：暂停标志
+        let pomodoroSeconds = 25 * 60;
+        let isRunning = false;
+        let isFocusModeActive = false;
+        const timerElement = document.getElementById('pomodoroTimer');
+        const startBtn = document.getElementById('pomodoroStartBtn');
+        const pauseBtn = document.getElementById('pomodoroPauseBtn');
+        const resetBtn = document.getElementById('pomodoroResetBtn');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        // 专注检测全屏界面元素
+        const focusDetectionOverlay = document.getElementById('focusDetectionOverlay');
+        const focusTimer = document.getElementById('focusTimer');
+        const focusCameraVideo = document.getElementById('focusCameraVideo');
+        const focusDetectionCanvas = document.getElementById('focusDetectionCanvas');
+        const focusVideoPlaceholder = document.querySelector('.focus-video-placeholder');
+        const overlayFocusScore = document.getElementById('overlayFocusScore');
+        const overlayFocusDuration = document.getElementById('overlayFocusDuration');
+        const overlayRemainingTime = document.getElementById('overlayRemainingTime');
+        const overlayDistractedDuration = document.getElementById('overlayDistractedDuration');
+        const overlayDistractCount = document.getElementById('overlayDistractCount');
+        const focusAlertArea = document.getElementById('focusAlertArea');
+        const alertText = document.getElementById('alertText');
+        const exitFocusBtn = document.getElementById('exitFocusBtn');
+        const exitModal = document.getElementById('exitModal');
+        const cancelExitBtn = document.getElementById('cancelExitBtn');
+        const confirmExitBtn = document.getElementById('confirmExitBtn');
+
+        // 状态显示元素
+        const focusStatusOverlay = document.getElementById('focusStatusOverlay');
+        const eyeStatus = document.getElementById('eyeStatus');
+        const headStatus = document.getElementById('headStatus');
+        const faceStatus = document.getElementById('faceStatus');
+
+        // 当前分心原因
+        let currentDistractReason = '';
+
+        // 专注度图表相关
+        let focusChart = null;
+        let focusHistory = [];
+        let lastChartUpdateTime = 0;
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(pomodoroSeconds / 60);
+            const secs = pomodoroSeconds % 60;
+            const display = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+            timerElement.textContent = display;
+            if (focusTimer) focusTimer.textContent = display;
+        }
+
+        function startTimer() {
+    // 如果是暂停后恢复
+    if (isPaused) {
+        isPaused = false;
+        // 移除暂停提示
+        const pauseMsg = document.getElementById('pauseMessage');
+        if (pauseMsg) pauseMsg.remove();
+
+        // 重置头部异常帧计数，避免恢复后立即报警
+        headPoseFrames = 0;
+
+        // 重新启动番茄钟倒计时
+        if (pomodoroSeconds <= 0) {
+            resetTimerToPreset(25);
+        }
+        isRunning = true;
+        pomodoroInterval = setInterval(() => {
+            if (pomodoroSeconds <= 0) {
+                clearInterval(pomodoroInterval);
+                isRunning = false;
+                updateTimerDisplay();
+                exitFocusMode();
+                if (Notification.permission === 'granted') {
+                    new Notification('🍅 番茄钟完成', { body: '专注时间结束，休息一下吧！' });
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission();
+                }
+                return;
+            }
+            pomodoroSeconds--;
+            updateTimerDisplay();
+        }, 1000);
+        // 重新启动人脸检测（如果摄像头还在）
+        if (videoStream && isFocusModeActive) {
+            if (detectionInterval) clearInterval(detectionInterval);
+            detectionInterval = setInterval(detectFace, 100);
+        }
+        return;
+    }
+
+    // 原有的非暂停启动逻辑
+    if (isRunning) return;
+    if (pomodoroSeconds <= 0) {
+        resetTimerToPreset(25);
+    }
+    isRunning = true;
+    pomodoroInterval = setInterval(() => {
+        if (pomodoroSeconds <= 0) {
+            clearInterval(pomodoroInterval);
+            isRunning = false;
+            updateTimerDisplay();
+            exitFocusMode();
+            if (Notification.permission === 'granted') {
+                new Notification('🍅 番茄钟完成', { body: '专注时间结束，休息一下吧！' });
+            } else if (Notification.permission !== 'denied') {
+                Notification.requestPermission();
+            }
+            return;
+        }
+        pomodoroSeconds--;
+        updateTimerDisplay();
+    }, 1000);
+}
+
+        function pauseTimer() {
+    if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+    }
+    isRunning = false;
+    isPaused = true;   // 新增：标记为暂停状态
+
+    // 暂停专注检测：停止检测定时器
+    if (detectionInterval) {
+        clearInterval(detectionInterval);
+        detectionInterval = null;
+    }
+
+    // 显示暂停提示（可选）
+    if (focusDetectionOverlay) {
+        let pauseMsg = document.getElementById('pauseMessage');
+        if (pauseMsg) pauseMsg.remove();
+        pauseMsg = document.createElement('div');
+        pauseMsg.id = 'pauseMessage';
+        pauseMsg.textContent = '⏸ 已暂停，点击"开始"继续';
+        pauseMsg.style.position = 'absolute';
+        pauseMsg.style.top = '50%';
+        pauseMsg.style.left = '50%';
+        pauseMsg.style.transform = 'translate(-50%, -50%)';
+        pauseMsg.style.background = 'rgba(0,0,0,0.7)';
+        pauseMsg.style.padding = '12px 24px';
+        pauseMsg.style.borderRadius = '30px';
+        pauseMsg.style.zIndex = '100';
+        pauseMsg.style.fontSize = '18px';
+        pauseMsg.style.color = '#fff';
+        focusDetectionOverlay.appendChild(pauseMsg);
+    }
+}
+
+        // 新增一个只停止倒计时、不改变暂停状态的辅助函数
+function stopTimerOnly() {
+    if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+    }
+    isRunning = false;
+}
+
+function resetTimerToPreset(minutes) {
+    stopTimerOnly();   // 只停止倒计时，不设置暂停标志
+    pomodoroSeconds = minutes * 60;
+    updateTimerDisplay();
+    presetBtns.forEach(btn => {
+        btn.classList.remove('active');
+        if (parseInt(btn.getAttribute('data-minutes')) === minutes) {
+            btn.classList.add('active');
+        }
+    });
+}
+
+        function resetTimer() {
+    let activeMinutes = 25;
+    presetBtns.forEach(btn => {
+        if (btn.classList.contains('active')) {
+            activeMinutes = parseInt(btn.getAttribute('data-minutes'));
+        }
+    });
+    resetTimerToPreset(activeMinutes);
+
+    // 如果当前处于暂停状态，清除暂停标志和提示
+    if (isPaused) {
+        isPaused = false;
+        const pauseMsg = document.getElementById('pauseMessage');
+        if (pauseMsg) pauseMsg.remove();
+    }
+    // 注意：不需要在此处重启检测，因为 reset 后倒计时停止，用户需要手动点击“开始”
+    // 如果希望重置后检测继续运行（摄像头保持开启），可以不做额外操作。
+}
+
+        startBtn.addEventListener('click', () => {
+            startTimer();
+            enterFocusMode();
+        });
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const minutes = parseInt(btn.getAttribute('data-minutes'));
+                resetTimerToPreset(minutes);
+            });
+        });
+        resetTimerToPreset(25);
+
+        // ═══════════════════════════════════════════════════════════
+        // 专注检测功能（全屏版本）
+        // ═══════════════════════════════════════════════════════════
+
+        const CONFIG = {
+            EAR_THRESHOLD: 0.25,
+            CLOSED_FRAMES_THRESHOLD: 100, // 10秒 @ 100ms检测间隔
+            HEAD_POSE_THRESHOLD: 0.2, // 提高阈值，避免小幅偏移就报警
+            HEAD_TILT_THRESHOLD: 0.25, // 提高阈值
+            AWAY_FRAMES_THRESHOLD: 100, // 10秒后才报警
+            MOUTH_AR_THRESHOLD: 0.6,
+            YAWN_FRAMES_THRESHOLD: 100, // 10秒后才报警
+            GAZE_THRESHOLD: 0.12, // 放宽视线偏移阈值
+            MODEL_URL: 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/'
+        };
+
+        let videoStream = null;
+        let detectionInterval = null;
+        let modelsLoaded = false;
+        let closedEyeFrames = 0;
+        let awayFrames = 0;
+        let yawnFrames = 0;
+        let headPoseFrames = 0; // 新增：头部偏移帧计数
+        let currentFocusScore = 100;
+        let isFocusing = false;
+        let totalFocusSeconds = 0;
+        let distractedSeconds = 0; // 新增：分心时长统计
+        let distractCount = 0;
+        let canvasCtx = null;
+        let hasShownWarning = false; // 新增：是否已显示警告（避免重复）
+        let resizeHandler = null; // 窗口大小变化处理器
+
+        function enterFocusMode() {
+            isFocusModeActive = true;
+            focusDetectionOverlay.classList.add('active');
+            requestFullscreen();
+            startCamera();
+        }
+
+      function exitFocusMode() {
+    try {
+        // 标记退出
+        isFocusModeActive = false;
+
+        // 重置暂停标志并移除暂停提示
+        isPaused = false;
+        const pauseMsg = document.getElementById('pauseMessage');
+        if (pauseMsg) pauseMsg.remove();
+
+        // 重置全屏界面中的暂停/继续按钮文字
+        const focusPauseResumeBtn = document.getElementById('focusPauseResumeBtn');
+        if (focusPauseResumeBtn) focusPauseResumeBtn.textContent = '⏸ 暂停';
+
+        // 隐藏全屏覆盖层
+        if (focusDetectionOverlay) focusDetectionOverlay.classList.remove('active');
+
+        // 退出浏览器全屏
+        exitFullscreen();
+
+        // 停止摄像头（增强版）
+        if (videoStream) {
+            videoStream.getTracks().forEach(track => track.stop());
+            videoStream = null;
+        }
+        if (focusCameraVideo && focusCameraVideo.srcObject) {
+            focusCameraVideo.srcObject.getTracks().forEach(track => track.stop());
+            focusCameraVideo.srcObject = null;
+        }
+        // 隐藏摄像头占位符相关
+        if (focusVideoPlaceholder) focusVideoPlaceholder.style.display = 'flex';
+        if (focusStatusOverlay) focusStatusOverlay.style.display = 'none';
+
+        // 停止检测定时器
+        if (detectionInterval) {
+            clearInterval(detectionInterval);
+            detectionInterval = null;
+        }
+
+        // 暂停并重置番茄钟
+        pauseTimer();
+        resetTimer();
+
+        // 重置统计数据
+        totalFocusSeconds = 0;
+        distractedSeconds = 0;
+        distractCount = 0;
+        focusHistory = [];
+        hasShownWarning = false;
+        closedEyeFrames = 0;
+        awayFrames = 0;
+        yawnFrames = 0;
+        headPoseFrames = 0;
+        updateOverlayStats();
+
+        // 销毁图表
+        if (focusChart) {
+            focusChart.destroy();
+            focusChart = null;
+        }
+
+        // 移除窗口大小监听
+        if (resizeHandler) {
+            window.removeEventListener('resize', resizeHandler);
+            resizeHandler = null;
+        }
+    } catch (err) {
+        console.error('退出专注模式出错:', err);
+        // 强制隐藏覆盖层
+        if (focusDetectionOverlay) focusDetectionOverlay.classList.remove('active');
+    }
+}
+        function requestFullscreen() {
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    document.documentElement.msRequestFullscreen();
+                }
+            } catch(e) {}
+        }
+
+        function exitFullscreen() {
+            try {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            } catch(e) {}
+        }
+
+        // 阻止页面退出
+        window.addEventListener('beforeunload', (e) => {
+            if (isFocusModeActive && isRunning) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // 阻止全屏退出
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && isFocusModeActive) {
+                requestFullscreen();
+            }
+        });
+
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement && isFocusModeActive) {
+                requestFullscreen();
+            }
+        });
+
+        // 显示警告
+        function showWarning(message) {
+            alertText.textContent = message;
+            focusAlertArea.classList.add('show');
+            setTimeout(() => {
+                focusAlertArea.classList.remove('show');
+            }, 3000);
+        }
+
+        // 计算眼睛纵横比
+        function calculateEyeAspectRatio(landmarks) {
+            const leftEye = [
+                landmarks[36], landmarks[37], landmarks[38],
+                landmarks[39], landmarks[40], landmarks[41]
+            ];
+            const rightEye = [
+                landmarks[42], landmarks[43], landmarks[44],
+                landmarks[45], landmarks[46], landmarks[47]
+            ];
+
+            function eyeEAR(eye) {
+                const vertical1 = Math.abs(eye[1].y - eye[5].y);
+                const vertical2 = Math.abs(eye[2].y - eye[4].y);
+                const horizontal = Math.abs(eye[0].x - eye[3].x);
+                return (vertical1 + vertical2) / (2 * horizontal);
+            }
+
+            return (eyeEAR(leftEye) + eyeEAR(rightEye)) / 2;
+        }
+
+        // 计算头部姿态
+        function calculateHeadPose(landmarks) {
+    const nose = landmarks[30];
+    const leftEye = landmarks[36];
+    const rightEye = landmarks[45];
+    const eyeCenter = {
+        x: (leftEye.x + rightEye.x) / 2,
+        y: (leftEye.y + rightEye.y) / 2
+    };
+    const eyeWidth = Math.abs(rightEye.x - leftEye.x);
+    if (eyeWidth === 0) return { horizontal: 0, tilt: 0, pitch: 0 };
+
+    const horizontalDev = Math.abs(nose.x - eyeCenter.x) / eyeWidth;
+    const tiltDev = Math.abs(leftEye.y - rightEye.y) / eyeWidth;
+    // 俯仰角：正值表示低头，负值表示抬头
+    const pitchDev = (nose.y - eyeCenter.y) / eyeWidth;
+
+    return { horizontal: horizontalDev, tilt: tiltDev, pitch: pitchDev };
+}
+        // 计算嘴部开合度
+        function calculateMouthAspectRatio(landmarks) {
+            const mouth = [
+                landmarks[60], landmarks[61], landmarks[62],
+                landmarks[63], landmarks[64], landmarks[65],
+                landmarks[66], landmarks[67]
+            ];
+            const vertical = Math.abs(mouth[2].y - mouth[6].y);
+            const horizontal = Math.abs(mouth[0].x - mouth[6].x);
+            return vertical / horizontal;
+        }
+
+        // 主检测循环
+        async function detectFace() {
+            if (!videoStream || !isFocusModeActive) return;
+
+            try {
+                const detections = await faceapi.detectAllFaces(
+                    focusCameraVideo,
+                    new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 })
+                ).withFaceLandmarks();
+
+                if (detections.length > 0) {
+                    awayFrames = 0;
+                    const landmarks = detections[0].landmarks.positions;
+                    const ear = calculateEyeAspectRatio(landmarks);
+                    const headPose = calculateHeadPose(landmarks);
+                    const mouthAR = calculateMouthAspectRatio(landmarks);
+
+                    // 状态显示默认开启
+                    focusStatusOverlay.style.display = 'flex';
+
+                    // 眼睛状态检测
+                    let eyeStatusText = '眼睛状态：正常';
+                    let eyeStatusClass = 'good';
+                    if (ear < CONFIG.EAR_THRESHOLD) {
+                        eyeStatusText = `眼睛状态：闭眼中 (${closedEyeFrames}/100帧)`;
+                        eyeStatusClass = 'warning';
+                    }
+                    eyeStatus.className = 'focus-status-item ' + eyeStatusClass;
+                    eyeStatus.innerHTML = `<span>👁️</span><span>${eyeStatusText}</span>`;
+
+                    // 头部姿态检测：只有低头才是专注，其余所有姿态均为分心
+                    let headStatusText = '头部姿态：正常';
+                    let headStatusClass = 'good';
+                    
+                    // 低头阈值（pitch > 0.25 视为低头专注，可根据实际微调）
+                    const LOOK_DOWN_THRESHOLD = 0.55;
+                    const isLookingDown = headPose.pitch > LOOK_DOWN_THRESHOLD;
+                    
+                    if (isLookingDown) {
+                        headStatusText = '头部状态：低头专注 ✓';
+                        headStatusClass = 'good';
+                    } else {
+                        // 其他所有情况（抬头、平视、左右偏移、倾斜）都视为抬头分心
+                        headStatusText = `头部状态：抬头分心 (${headPoseFrames}/100帧)`;
+                        headStatusClass = 'warning';
+                    }
+                    headStatus.className = 'focus-status-item ' + headStatusClass;
+                    headStatus.innerHTML = `<span>👤</span><span>${headStatusText}</span>`;
+                    
+                    // 头部异常帧计数：只有低头才不计入异常
+                    if (!isLookingDown || headPose.horizontal > CONFIG.HEAD_POSE_THRESHOLD || headPose.tilt > CONFIG.HEAD_TILT_THRESHOLD) {
+                        headPoseFrames++;
+                        if (headPoseFrames >= CONFIG.AWAY_FRAMES_THRESHOLD && !hasShownWarning) {
+                            showWarning('检测到抬头或头部偏移超过10秒！请低头专注学习！');
+                            distractCount++;
+                            hasShownWarning = true;
+                        }
+                    } else {
+                        headPoseFrames = 0;
+                        hasShownWarning = false;
+                    }  
+           
+                    // 人脸检测状态
+                    faceStatus.className = 'focus-status-item good';
+                    faceStatus.innerHTML = '<span>👀</span><span>人脸检测：正常</span>';
+
+                    // 闭眼检测 - 严重行为立即提醒
+                    if (ear < CONFIG.EAR_THRESHOLD) {
+                        closedEyeFrames++;
+                        if (closedEyeFrames >= CONFIG.CLOSED_FRAMES_THRESHOLD && !hasShownWarning) {
+                            showWarning('检测到闭眼超过10秒！请保持专注！');
+                            distractCount++;
+                            hasShownWarning = true;
+                        }
+                    } else {
+                        closedEyeFrames = 0;
+                        hasShownWarning = false;
+                    }
+
+                    // 打哈欠检测 - 超过10秒才报警
+                    if (mouthAR > CONFIG.MOUTH_AR_THRESHOLD) {
+                        yawnFrames++;
+                        if (yawnFrames > CONFIG.YAWN_FRAMES_THRESHOLD && !hasShownWarning) {
+                            showWarning('打哈欠超过10秒！建议休息一下！');
+                            distractCount++;
+                            hasShownWarning = true;
+                        }
+                    } else {
+                        yawnFrames = 0;
+                    }
+
+                    // 计算专注度（实时更新，但只在严重行为时降低）
+                  let score = 100;
+if (ear < CONFIG.EAR_THRESHOLD) score -= 50;
+// 只要不是低头专注，就扣除40分专注度
+if (!isLookingDown) score -= 40;   // 修改此处
+// 左右偏移和倾斜额外扣分
+if (headPose.horizontal > CONFIG.HEAD_POSE_THRESHOLD) score -= 30;
+if (headPose.tilt > CONFIG.HEAD_TILT_THRESHOLD) score -= 20;
+currentFocusScore = Math.max(0, score);
+                                                 
+                    // 在canvas上绘制检测框和状态信息
+                    if (canvasCtx && focusDetectionCanvas) {
+                        canvasCtx.clearRect(0, 0, focusDetectionCanvas.width, focusDetectionCanvas.height);
+                        const face = detections[0];
+                        const box = face.detection.box;
+
+                        // 计算视频到canvas的缩放比例
+                        const videoWidth = focusCameraVideo.videoWidth;
+                        const videoHeight = focusCameraVideo.videoHeight;
+                        const canvasWidth = focusDetectionCanvas.width;
+                        const canvasHeight = focusDetectionCanvas.height;
+
+                        // 计算实际显示的缩放比例（考虑object-fit: cover）
+                        const scaleX = canvasWidth / videoWidth;
+                        const scaleY = canvasHeight / videoHeight;
+                        const scale = Math.max(scaleX, scaleY);
+
+                        // 计算居中偏移
+                        const offsetX = (canvasWidth - videoWidth * scale) / 2;
+                        const offsetY = (canvasHeight - videoHeight * scale) / 2;
+
+                        // 转换坐标
+                        const scaledX = box.x * scale + offsetX;
+                        const scaledY = box.y * scale + offsetY;
+                        const scaledW = box.width * scale;
+                        const scaledH = box.height * scale;
+
+                        // 绘制人脸框
+                        canvasCtx.strokeStyle = currentFocusScore >= 70 ? '#34C759' : '#FF375F';
+                        canvasCtx.lineWidth = 4;
+                        canvasCtx.strokeRect(scaledX, scaledY, scaledW, scaledH);
+
+                        // 绘制专注度标签
+                        canvasCtx.fillStyle = currentFocusScore >= 70 ? '#34C759' : '#FF375F';
+                        canvasCtx.font = 'bold 24px Arial';
+                        canvasCtx.fillText(`专注度: ${Math.round(currentFocusScore)}%`, scaledX, scaledY - 15);
+
+                        // 绘制眼睛状态
+                        const eyeColor = ear < CONFIG.EAR_THRESHOLD ? '#FF375F' : '#34C759';
+                        canvasCtx.fillStyle = eyeColor;
+                        canvasCtx.font = '18px Arial';
+                        canvasCtx.fillText(`EAR: ${ear.toFixed(2)}`, scaledX, scaledY + scaledH + 25);
+
+                        // 绘制头部姿态
+                        const headColor = (headPose.horizontal > CONFIG.HEAD_POSE_THRESHOLD || headPose.tilt > CONFIG.HEAD_TILT_THRESHOLD) ? '#FF375F' : '#34C759';
+                        canvasCtx.fillStyle = headColor;
+                        canvasCtx.fillText(`pitch: ${headPose.pitch.toFixed(3)}`, scaledX, scaledY + scaledH + 50);
+                    }
+
+                } else {
+                    awayFrames++;
+                    currentFocusScore = 0;
+                    isFocusing = false;
+
+                    // 显示离开状态
+                    focusStatusOverlay.style.display = 'flex';
+                    faceStatus.className = 'focus-status-item warning';
+                    faceStatus.innerHTML = `<span>👀</span><span>人脸检测：未检测到人脸 (${awayFrames}/100帧)</span>`;
+                    eyeStatus.className = 'focus-status-item warning';
+                    eyeStatus.innerHTML = '<span>👁️</span><span>眼睛状态：无法检测</span>';
+                    headStatus.className = 'focus-status-item warning';
+                    headStatus.innerHTML = '<span>👤</span><span>头部姿态：无法检测</span>';
+
+                    if (awayFrames >= CONFIG.AWAY_FRAMES_THRESHOLD && !hasShownWarning) {
+                        showWarning('离开屏幕超过10秒！请回到座位！');
+                        distractCount++;
+                        hasShownWarning = true;
+                    }
+                    if (canvasCtx && focusDetectionCanvas) {
+                        canvasCtx.clearRect(0, 0, focusDetectionCanvas.width, focusDetectionCanvas.height);
+                    }
+                }
+
+                overlayFocusScore.textContent = Math.round(currentFocusScore) + '%';
+                updateOverlayStats();
+
+            } catch (e) {
+                console.error('检测错误:', e);
+            }
+        }
+
+        // 更新覆盖层统计
+        function updateOverlayStats() {
+            // 专注时长显示
+            const focusMins = Math.floor(totalFocusSeconds / 60);
+            const focusSecs = totalFocusSeconds % 60;
+            overlayFocusDuration.textContent = `${focusMins.toString().padStart(2,'0')}:${focusSecs.toString().padStart(2,'0')}`;
+
+            // 分心时长显示
+            const distractMins = Math.floor(distractedSeconds / 60);
+            const distractSecs = distractedSeconds % 60;
+            overlayDistractedDuration.textContent = `${distractMins.toString().padStart(2,'0')}:${distractSecs.toString().padStart(2,'0')}`;
+
+            // 剩余时间显示
+            const remainingMins = Math.floor(pomodoroSeconds / 60);
+            const remainingSecs = pomodoroSeconds % 60;
+            overlayRemainingTime.textContent = `${remainingMins.toString().padStart(2,'0')}:${remainingSecs.toString().padStart(2,'0')}`;
+
+            overlayDistractCount.textContent = distractCount;
+        }
+
+        // 专注时长计时器（直接根据 currentFocusScore 判断，避免变量不同步）
+        function startFocusTimer() {
+            let lastSeconds = Date.now();
+            setInterval(() => {
+    if (isFocusModeActive && isRunning && !isPaused) {
+        const now = Date.now();
+        const elapsed = (now - lastSeconds) / 1000;
+        lastSeconds = now;
+        
+        if (currentFocusScore >= 70) {
+            totalFocusSeconds += 1;
+        } else {
+            distractedSeconds += 1;
+        }
+        
+        updateOverlayStats();
+        
+        if (Math.floor(now / 5000) !== Math.floor((now - 5000) / 5000)) {
+            updateFocusChart();
+        }
+    }
+}, 1000);
+        }
+
+        // 初始化专注度图表
+        function initFocusChart() {
+            const ctx = document.getElementById('focusChart');
+            if (!ctx || focusChart) return;
+
+            focusChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '专注度',
+                        data: [],
+                        borderColor: '#2997FF',
+                        backgroundColor: 'rgba(41, 151, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#F5F5F7',
+                            bodyColor: '#F5F5F7',
+                            padding: 8,
+                            cornerRadius: 6,
+                            displayColors: false,
+                            callbacks: {
+                                label: (item) => `专注度: ${item.raw}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.06)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.4)',
+                                font: { size: 10 },
+                                callback: value => value + '%'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { display: false }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // 更新专注度图表
+        function updateFocusChart() {
+            if (!focusChart) return;
+
+            const now = new Date();
+            const timeLabel = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            // 添加新数据
+            focusChart.data.labels.push(timeLabel);
+            focusChart.data.datasets[0].data.push(Math.round(currentFocusScore));
+
+            // 最多显示60个数据点（5分钟）
+            if (focusChart.data.labels.length > 60) {
+                focusChart.data.labels.shift();
+                focusChart.data.datasets[0].data.shift();
+            }
+
+            focusChart.update('none');
+        }
+
+        // 加载模型
+        async function loadModels() {
+            if (modelsLoaded) return true;
+            try {
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri(CONFIG.MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(CONFIG.MODEL_URL)
+                ]);
+                modelsLoaded = true;
+                return true;
+            } catch (e) {
+                console.error('模型加载失败:', e);
+                return false;
+            }
+        }
+
+        // 开启摄像头
+        async function startCamera() {
+            try {
+                // 设置 canvas 为全屏尺寸
+                focusDetectionCanvas.width = window.innerWidth;
+                focusDetectionCanvas.height = window.innerHeight;
+                canvasCtx = focusDetectionCanvas.getContext('2d');
+
+                // 窗口大小变化时更新 canvas
+                resizeHandler = () => {
+                    if (isFocusModeActive) {
+                        focusDetectionCanvas.width = window.innerWidth;
+                        focusDetectionCanvas.height = window.innerHeight;
+                        canvasCtx = focusDetectionCanvas.getContext('2d');
+                    }
+                };
+                window.addEventListener('resize', resizeHandler);
+
+                videoStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user',
+                        frameRate: { ideal: 30 }
+                    },
+                    audio: false
+                });
+
+                focusCameraVideo.srcObject = videoStream;
+
+                // 确保视频开始播放
+                await focusCameraVideo.play();
+
+                focusVideoPlaceholder.style.display = 'none';
+                focusStatusOverlay.style.display = 'flex';
+
+                if (!modelsLoaded) {
+                    await loadModels();
+                }
+
+                detectionInterval = setInterval(detectFace, 100);
+                startFocusTimer();
+                initFocusChart();
+
+            } catch (e) {
+                console.error('摄像头启动失败:', e);
+                let errorMsg = '无法访问摄像头';
+                if (e.name === 'NotAllowedError') {
+                    errorMsg = '摄像头权限被拒绝，请在浏览器设置中允许访问摄像头';
+                } else if (e.name === 'NotFoundError') {
+                    errorMsg = '未检测到摄像头设备';
+                } else if (e.name === 'NotReadableError') {
+                    errorMsg = '摄像头被其他应用程序占用';
+                } else if (location.protocol === 'file:') {
+                    errorMsg = '请使用本地服务器打开此页面（file:// 协议不支持摄像头）\n\n方法：在终端运行 python3 -m http.server 8080\n然后访问 http://localhost:8080';
+                }
+                alert(errorMsg);
+                exitFocusMode();
+            }
+        }
+
+        // 关闭摄像头
+        function stopCamera() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
+            }
+            if (resizeHandler) {
+                window.removeEventListener('resize', resizeHandler);
+                resizeHandler = null;
+            }
+            focusCameraVideo.srcObject = null;
+            focusVideoPlaceholder.style.display = 'flex';
+            focusStatusOverlay.style.display = 'none';
+        }
+
+        // ========== 绑定退出专注模式按钮（使用原生 confirm，避免被覆盖） ==========
+        if (exitFocusBtn) {
+            exitFocusBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // 原生 confirm 弹窗，永远在最上层
+                if (confirm('确认退出专注模式？退出后将清零当前专注时长')) {
+                    exitFocusMode();
+                }
+            });
+        }
+
+         // 键盘 ESC 支持：按 ESC 键同样弹出确认框
+        document.addEventListener('keydown', (e) => {
+            if (isFocusModeActive && e.key === 'Escape') {
+                e.preventDefault();
+                if (confirm('确认退出专注模式？退出后将清零当前专注时长')) {
+                    exitFocusMode();
+                }
+            }
+        });
+
+        // ========== 全屏界面中的暂停/继续按钮 ==========
+        const focusPauseResumeBtn = document.getElementById('focusPauseResumeBtn');
+        if (focusPauseResumeBtn) {
+            focusPauseResumeBtn.addEventListener('click', () => {
+                if (isRunning && !isPaused) {
+                    pauseTimer();                       // 暂停
+                    focusPauseResumeBtn.textContent = '▶ 继续';
+                } else if (isPaused) {
+                    startTimer();                       // 恢复
+                    focusPauseResumeBtn.textContent = '⏸ 暂停';
+                }
+                // 如果倒计时已结束（isRunning=false, isPaused=false），按钮不做反应
+            });
+        }
+  </script>
+</body>
+</html>
